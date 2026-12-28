@@ -132,7 +132,7 @@ function create(cv,o){ // o: teams (com kit final), stadium, rain, ball, mirror,
   if(R.shake>0&&!o.calm)c.translate((Math.random()-.5)*R.shake*H*.03,(Math.random()-.5)*R.shake*H*.03);
   c.drawImage(skyC,W/2-skyC.width/2-R.cam*uf*.3,top-skyC.height+2);if(top-skyC.height>0){c.fillStyle='#0b1038';c.fillRect(0,0,W,top-skyC.height+3)}
   R.cheer=Math.max(0,R.cheer-dt);const hot=v.phase==='play'&&Math.abs(B.x)>HL-7;const frame=R.cheer>0?Math.floor(R.t*5)%2:hot?Math.floor(R.t*2.5)%2:0;
-  const st=standC[frame];c.drawImage(st,W/2-st.width/2-R.cam*uf,top-st.height);
+  const st=standC[frame&1];c.drawImage(st,W/2-st.width/2-R.cam*uf,top-st.height);
   field(v);boards();goalNet(-1,v.gw[0],0);goalNet(1,v.gw[1],0);
   for(const it of v.items)item(it);
   v.P.forEach((p,i)=>{shadow(p.x,p.y,.55);const k=v.ctl.indexOf(i);if(k>=0){const q=s(p.y);c.beginPath();c.ellipse(X(p.x,p.y),Y(0,p.y,0),.78*q,.3*q,0,0,TAU);c.strokeStyle=k===o.me||o.me<0&&k===0?'#ffd21f':'#35e0ff';c.lineWidth=.13*q;c.stroke();const a=Math.atan2(p.dy*.38,p.dx*M);c.beginPath();c.moveTo(X(p.x+p.dx*1.35,p.y+p.dy*1.35),Y(0,p.y+p.dy*1.35,0));const px=-p.dy*.22,py=p.dx*.22;c.lineTo(X(p.x+p.dx*.95+px,p.y+p.dy*.95+py),Y(0,p.y+p.dy*.95+py,0));c.lineTo(X(p.x+p.dx*.95-px,p.y+p.dy*.95-py),Y(0,p.y+p.dy*.95-py,0));c.fillStyle=c.strokeStyle;c.fill()}});

@@ -147,7 +147,7 @@ async function landscape(){stage.hidden=false;$('home').hidden=$('page').hidden=
 function portrait(){document.body.style.overflow='';if(App)return App.paisagem(false);try{screen.orientation?.unlock?.()}catch{}if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
 function stopMatch(){cancelAnimationFrame(raf);if(M){M=null;portrait()}ui.innerHTML='';ui.className='';stage.hidden=true}
 let talkT=0;function talk(t,ms=1900){const e=$('talk');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(talkT);talkT=setTimeout(()=>e.hidden=true,ms)}
-let callT=0;function call(t,sub='',ms=1500){const e=$('call');if(!e)return;e.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');e.className='';void e.offsetWidth;e.className='pop';clearTimeout(callT);callT=setTimeout(()=>e.textContent='',ms)}
+let callT=0;function call(t,sub='',ms=1500){const e=$('call');if(!e)return;e.innerHTML=`<b data-t="${esc(t)}">${esc(t)}</b>`+(sub?`<small data-t="${esc(sub)}">${esc(sub)}</small>`:'');e.className='';void e.offsetWidth;e.className='pop';clearTimeout(callT);callT=setTimeout(()=>e.textContent='',ms)}
 function panel(html,acts){document.querySelector('.ov')?.remove();const d=document.createElement('div');d.className='ov';d.innerHTML=`<div class="box">${html}</div>`;ui.append(d);d.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{Sound.sfx('tap');const f=acts[b.dataset.a];d.remove();f?.()});return d}
 
 // controles: toque, teclado e videogame
@@ -193,7 +193,7 @@ function play(cfg){
  function shown(v,now){ // no replay, mostra os últimos segundos guardados
   if(v.phase!=='replay'){R.close=false;X.rep=null;return v}if(!X.rep){X.rep={t:0,from:(X.goalT??now)-2.5};R.trail.length=0;R.fx.length=0}R.close=true;const T=X.rep.from+X.rep.t*.78,h=X.hist;let i=h.findIndex(q=>q[0]>T);if(i<0)i=h.length-1;const b=h[i],a=h[Math.max(0,i-1)];return b?{...Engine.lerpView(a[1],b[1],b[0]>a[0]?(T-a[0])/(b[0]-a[0]):1),phase:'replay',ctl:[-1,-1],score:v.score,clock:v.clock,sup:v.sup}:v}
  let kick=-1;
- function frame(now){if(M!==X)return;raf=requestAnimationFrame(frame);let dt=Math.min(.1,(now-last)/1000);last=now;if(X.halt)return;let v;
+ function frame(now){if(M!==X)return;raf=requestAnimationFrame(frame);let dt=clamp((now-last)/1000,0,.1);last=now;if(X.halt)return;let v;
   const mineIn=()=>read(0,true);
   if(S){
    if(X.paused&&!cfg.net)dt=0;acc+=dt;const inp=duo?[read(0),read(1)]:[X.paused?{}:mineIn(),X.remote||{}];if(X.remote){inp[1]={...X.remote,x:-(X.remote.x||0)};for(const b of ['shoot','pass','dash'])if(X.tap?.[b]>0){X.tap[b]--;inp[1][b]=true}}
@@ -247,7 +247,7 @@ function penalties(teams,stadium,done){
  ui.innerHTML=`<div class="hud"><span><canvas id="h0"></canvas><span class="nm">${esc(T[0].name)}</span><span id="d0"></span></span><span id="hs">0 x 0</span><span><span id="d1"></span><span class="nm">${esc(T[1].name)}</span><canvas id="h1"></canvas></span></div><button class="rnd" id="bPause" aria-label="Pausar">${ico('pausa')}</button><div id="call" role="status"></div><div id="talk" hidden style="top:60px;bottom:auto;left:auto;right:12px;transform:none;max-width:30%"></div>`;
  function dots(){for(const i of [0,1])$('d'+i).innerHTML=pen.S.log[i].slice(-5).map(g=>`<i style="display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 2px;background:${g?'#7be06a':'#e5242f'}"></i>`).join('');$('hs').textContent=pen.S.sc.join(' x ')}
  badgeOn($('h0'),T[0],80);badgeOn($('h1'),T[1],80);$('bPause').onclick=pause;landscape();Sound.set('jogo');let last=performance.now();
- const f=t=>{if(M!==X)return;raf=requestAnimationFrame(f);const dt=Math.min(.05,(t-last)/1000);last=t;if(!X.paused)pen.step(dt);pen.draw()};raf=requestAnimationFrame(f)}
+ const f=t=>{if(M!==X)return;raf=requestAnimationFrame(f);const dt=clamp((t-last)/1000,0,.05);last=t;if(!X.paused)pen.step(dt);pen.draw()};raf=requestAnimationFrame(f)}
 cv.addEventListener('pointerdown',e=>{if(M?.phase==='replay'){pads[0].pass=true;setTimeout(()=>pads[0].pass=false,120)}if(M?.pen&&!M.paused){const [x,y]=toStage(e);M.pen.tapAt(x,y)}});
 
 // ---------- início ----------

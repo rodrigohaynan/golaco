@@ -32,7 +32,7 @@ input[type=text]:focus{border-color:var(--blue);outline:0}
 #home{background:var(--grass)}
 .hero{position:relative;height:clamp(290px,49dvh,470px);overflow:hidden;flex:none}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%}
-.logo{position:absolute;left:0;right:0;top:max(12px,env(safe-area-inset-top));text-align:center;font:400 clamp(52px,16vw,96px)/1 var(--disp);color:var(--sun);-webkit-text-stroke:clamp(8px,2.4vw,14px) #14281c;paint-order:stroke fill;letter-spacing:.01em;transform:rotate(-3deg);filter:drop-shadow(0 6px 0 #14281c)}
+.logo{position:absolute;left:0;right:0;top:max(12px,env(safe-area-inset-top));text-align:center;font:400 clamp(52px,16vw,96px)/1 var(--disp);color:var(--sun);--s:clamp(8px,2.4vw,14px);letter-spacing:.01em;transform:rotate(-3deg);filter:drop-shadow(0 6px 0 #14281c)}
 .hero .rnd{position:absolute;bottom:12px}
 #bSom{left:12px}#bCfg{right:12px}
 .modes{flex:1;background:repeating-linear-gradient(180deg,var(--grass) 0 84px,var(--grass2) 84px 168px);border-top:6px solid #fff}
@@ -112,9 +112,9 @@ canvas.qr{width:170px;height:170px;margin:10px auto;display:block}
 .ctl.duo .btn[data-b=shoot]{--w:66px;--r:10px;--b:14px;font-size:12px}.ctl.duo .btn[data-b=pass]{--w:56px;--r:80px;--b:8px;font-size:11px}.ctl.duo .btn[data-b=dash]{--w:56px;--r:26px;--b:88px;font-size:11px}
 .ctl.duo .pad{left:12px}.ctl.duo.p2{left:50%}.ctl.duo.p2 .pad{left:auto;right:12px}.ctl.duo.p2 .btn{right:auto;left:var(--r)}
 .ctl.big1{--k:1.18}.ctl.one.big1 .pad{--pd:178px}.ctl.one.big1 .btn[data-b=shoot]{--w:108px}.ctl.one.big1 .btn[data-b=pass]{--w:86px;--r:140px}.ctl.one.big1 .btn[data-b=dash]{--w:80px;--b:148px}
-#call{position:absolute;left:0;right:0;top:27%;text-align:center;pointer-events:none;font:400 clamp(44px,17vh,110px)/1 var(--disp);color:var(--sun);-webkit-text-stroke:.16em #14281c;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #14281c)}
+#call{position:absolute;left:0;right:0;top:27%;text-align:center;pointer-events:none;font:400 clamp(44px,17vh,110px)/1 var(--disp);color:var(--sun);--s:.16em;filter:drop-shadow(0 5px 0 #14281c)}
 #call.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{scale:.2;rotate:-12deg}}
-#call small{display:block;font-size:.34em;color:#fff;-webkit-text-stroke:.2em #14281c;margin-top:.35em}
+#call small{display:block;font-size:.34em;color:#fff;--s:.2em;margin-top:.35em}
 #talk{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:16px;padding:6px 16px;font-weight:800;max-width:46%;text-align:center;box-shadow:0 4px 0 #0004;pointer-events:none;line-height:1.2}
 #rep{position:absolute;left:18px;top:64px;background:var(--red);border-radius:10px;padding:6px 14px;font:400 20px var(--disp)}
 .ov{position:absolute;inset:0;background:#0b1f16b8;display:grid;place-items:center;padding:10px;z-index:5;overflow:auto}
@@ -126,8 +126,11 @@ canvas.qr{width:170px;height:170px;margin:10px auto;display:block}
 .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;text-align:center;font-size:15px;line-height:1.2;margin:12px 0}.how i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;margin:0 auto 6px;border:3px solid var(--ink);font:400 12px var(--disp)}
 @media(min-width:700px){.chips{grid-template-columns:repeat(8,minmax(0,1fr))}.post{grid-template-columns:repeat(3,minmax(0,1fr))}.sw{grid-template-columns:repeat(12,minmax(0,1fr))}.album{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{flex-direction:row;justify-content:center;font-size:19px}}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.balls{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-height:520px) and (orientation:landscape){.hero{height:62dvh}.logo{font-size:52px;-webkit-text-stroke-width:8px;text-align:left;left:24px}}
+@media(max-height:520px) and (orientation:landscape){.hero{height:62dvh}.logo{font-size:52px;--s:8px;text-align:left;left:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #ui.rep .ctl{opacity:.2}
 #ui.duo #radar{display:none}
 @media(max-height:520px) and (orientation:landscape){.foot{position:static}}
+/* contorno atrás da letra, inclusive em Android antigo */
+[data-t]{isolation:isolate;position:relative}.logo[data-t]{position:absolute}[data-t]::before{content:attr(data-t);position:absolute;left:0;right:0;top:0;text-align:inherit;z-index:-1;color:#14281c;-webkit-text-stroke:var(--s) #14281c}
+#call b{display:block;font-weight:400}
