@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),ico=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const clone=o=>JSON.parse(JSON.stringify(o)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
-const KEY='golaco-v1';let rev=1;
+const App=window.GolacoApp||null;const KEY='golaco-v1';let rev=1;
 const DEF=()=>({teams:[Data.randomTeam(),Data.randomTeam()],ready:false,ready2:false,opts:{stadium:'campinho',dur:120,n:5,level:0,ball:'classica',rain:false,crazy:false,rival:0},som:true,musica:true,voz:true,calm,canhoto:false,grande:false,got:{},won:{},cup:null,saw:false,wins:0});
 let st=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.teams)){st={...st,...s,opts:{...st.opts,...s.opts},teams:[Data.cleanTeam(s.teams[0]),Data.cleanTeam(s.teams[1])]}}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
@@ -16,7 +16,7 @@ const fresh=[];function prize(id){if(st.got[id])return;st.got[id]=1;fresh.push(i
 let mode='bot',back=null,photoT=0;
 const cache={};
 function badgeOn(cv,team,s=150){if(!cv)return;cv.width=cv.height=s;Fig.badge(cv.getContext('2d'),s/2,s/2,s*.44,team)}
-function home(){Net.stop();stopMatch();$('page').hidden=true;$('home').hidden=false;$('stage').hidden=true;const t=st.teams[0];$('myName').textContent=t.name;$('myStar').textContent=st.ready?'Capitão: '+t.players[4].name:'Monte seu time';badgeOn($('myBadge'),t);const n=Object.keys(st.got).length;$('albumN').textContent=`Meu álbum: ${n} de ${PRIZES.length} figurinhas`;sndIcon();Sound.set('menu');scrollTo(0,0)}
+function home(){Net.stop();App?.hospedar(false);stopMatch();$('page').hidden=true;$('home').hidden=false;$('stage').hidden=true;const t=st.teams[0];$('myName').textContent=t.name;$('myStar').textContent=st.ready?'Capitão: '+t.players[4].name:'Monte seu time';badgeOn($('myBadge'),t);const n=Object.keys(st.got).length;$('albumN').textContent=`Meu álbum: ${n} de ${PRIZES.length} figurinhas`;sndIcon();Sound.set('menu');scrollTo(0,0)}
 function sndIcon(){$('bSom').innerHTML=ico(st.som?'som':'mudo');$('bSom').setAttribute('aria-pressed',st.som)}
 function page(title,html,o={}){$('home').hidden=true;$('stage').hidden=true;const p=$('page');p.hidden=false;back=o.back||home;p.innerHTML=`<div class="bar"><button class="rnd" id="pBack" aria-label="Voltar">${ico('back')}</button><h2>${title}</h2>${o.right||''}</div>${o.steps?`<div class="steps" role="img" aria-label="Passo ${o.steps[0]+1} de ${o.steps[1]}">${Array.from({length:o.steps[1]},(_,i)=>`<i class="${i<=o.steps[0]?'on':''}"></i>`).join('')}</div>`:''}<div class="in">${html}</div>${o.foot?`<div class="foot">${o.foot}</div>`:''}`;$('pBack').onclick=()=>{Sound.sfx('tap');back()};if(!o.stay)scrollTo(0,0)}
 const on=(sel,fn,root=$('page'))=>root.querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>{Sound.sfx('tap');fn(b)}));
@@ -81,31 +81,43 @@ function setup(){
 }
 
 // ---------- amigo ----------
-let lanInfo=null;
+let lanInfo=null,where='',wifi=null; // where: '' neste endereço, 'web' pela internet, 'lan' no Wi-Fi (os dois últimos só no aplicativo)
+const netCard=(k,title,text)=>`<div class="paper"><h3>${title}</h3><p class="mut" id="fInfo${k}">${text}</p><div id="fNet${k}"><button class="big gap" data-new="${k}" style="background:#35b0ff;color:#04223c;box-shadow:0 6px 0 #1a7fc4">Criar sala</button>${k==='lan'?`<button class="sec gap" id="fHot" style="width:100%">Sem Wi-Fi? Criar uma rede neste celular</button><p class="msg" id="fHotM" hidden></p>`:''}<label class="gap" for="fCode${k}">Já tem um código?</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="fCode${k}" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.15em"><button class="sec blue" id="fJoin${k}" data-join="${k}">Entrar</button></div></div><p class="msg err" id="fMsg${k}" hidden></p></div>`;
 function friend(){
  mode='amigo';page('Jogar com um amigo',`<div class="paper"><h3>No mesmo aparelho</h3><p class="mut">Cada um segura um lado da tela. Funciona sem internet e fica melhor em tablet ou computador.</p><button class="big gap" id="fDuo">Dois jogadores aqui</button></div>
- <div class="paper"><h3>Cada um no seu aparelho</h3><p class="mut" id="fInfo">Um cria a sala e manda o código. O outro entra com o próprio time.</p><div id="fNet"><button class="big gap" id="fNew" style="background:#35b0ff;color:#04223c;box-shadow:0 6px 0 #1a7fc4">Criar sala</button><label class="gap" for="fCode">Já tem um código?</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="fCode" maxlength="5" autocomplete="off" autocapitalize="characters" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.15em"><button class="sec blue" id="fJoin">Entrar</button></div></div><p class="msg err" id="fMsg" hidden></p></div>`);
- on('#fDuo',()=>{mode='duo';setup()});on('#fNew',()=>{mode='criar';setup()});const go=()=>join($('fCode').value);on('#fJoin',go);$('fCode').onkeydown=e=>{if(e.key==='Enter')go()};
- Net.ping().then(r=>{lanInfo=r;if(!$('fNet'))return;if(!r){$('fNet').hidden=true;$('fInfo').textContent=Net.OFF?'As salas online funcionam na versão publicada no site do jogo. Aqui dá para jogar com o amigo no mesmo aparelho.':'Sem conexão com o servidor das salas. Confira a internet ou o Wi-Fi e abra esta tela de novo.'}else if(r.relayOk)$('fInfo').textContent='Vocês estão na rede local: os dois aparelhos precisam estar no mesmo Wi-Fi, mesmo sem internet.'});
+ ${App?netCard('lan','Perto, sem internet','Os dois celulares no mesmo Wi-Fi. O amigo entra pelo aplicativo ou pelo navegador, até no iPhone.')+netCard('web','Longe, pela internet','Um cria a sala e manda o código. O outro entra com o próprio time.'):netCard('','Cada um no seu aparelho','Um cria a sala e manda o código. O outro entra com o próprio time.')}`);
+ on('#fDuo',()=>{mode='duo';setup()});on('[data-new]',b=>{where=b.dataset.new;mode='criar';setup()});on('[data-join]',b=>enter(b.dataset.join));
+ $('page').querySelectorAll('[id^=fCode]').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')enter(i.id.slice(5))});
+ on('#fHot',()=>{say('fHotM','Criando a rede…');App.rede()});if(App&&wifi)showWifi();
+ if(!App)Net.ping().then(r=>{lanInfo=r;if(!$('fNet'))return;if(!r){$('fNet').hidden=true;$('fInfo').textContent=Net.OFF?'As salas online funcionam na versão publicada no site do jogo. Aqui dá para jogar com o amigo no mesmo aparelho.':'Sem conexão com o servidor das salas. Confira a internet ou o Wi-Fi e abra esta tela de novo.'}else if(r.relayOk)$('fInfo').textContent='Vocês estão na rede local: os dois aparelhos precisam estar no mesmo Wi-Fi, mesmo sem internet.'});
 }
+function showWifi(){say('fHotM',`Rede criada: ${wifi.nome}. Senha: ${wifi.senha||'sem senha'}. Agora crie a sala.`)}
+window.onRede=r=>{wifi=r&&r.nome?r:null;if(wifi)showWifi();else say('fHotM',r?.erro||'A rede foi desligada.');if(room&&!M){opening='';lobby()}};
+let found=null;window.onAchados=l=>found?.(Array.isArray(l)?l:[]);
+async function enter(k){where=k;const code=$('fCode'+k).value;if(k!=='lan')return join(code);
+ if(!/^[A-HJ-NP-Z2-9]{5}$/i.test(code.trim()))return say('fMsglan','O código tem 5 letras ou números.');const b=$('fJoinlan');b.disabled=true;say('fMsglan','Procurando a sala no Wi-Fi…');
+ const ips=await new Promise(r=>{found=r;setTimeout(()=>r([]),9000);App.procurar()});found=null;if(!$('fJoinlan'))return;
+ let err='Não achei o celular do amigo. Confira se os dois estão no mesmo Wi-Fi.';for(const ip of ips){try{return await join(code,`http://${ip}:8797`)}catch(e){err=e.message}}b.disabled=false;say('fMsglan',err)}
+const place=()=>App?(where==='web'?Net.SITE:''):'';
 const say=(id,m)=>{const e=$(id);if(e){e.hidden=!m;e.textContent=m||''}};
 let room=null,myTeam=0,roomMsg='',opening='';
 const cb={room(r){const had=room?.peer;room=r;if(r.peer&&!had){roomMsg='';Sound.sfx('star')}if(had&&!r.peer&&!M)roomMsg='Seu amigo saiu da sala.';if(!M)lobby()},
  open(){roomMsg='';if(!M)lobby()},
  lost(){if(M&&M.net){M.halt=true;panel(`<h2>A conexão caiu</h2><p>Seu amigo ficou sem sinal ou fechou o jogo. A sala continua aberta por um tempo.</p><div class="row"><button class="sec" data-a="menu">Menu</button><button class="sec blue" data-a="sala">Voltar para a sala</button></div>`,{menu:home,sala(){stopMatch();lobby()}})}else{roomMsg='Reconectando com seu amigo…';lobby()}},
  fail(m){roomMsg=m;if(!M)lobby()},msg:onNet};
-async function createRoom(){const b=$('go');b.disabled=true;b.textContent='Criando…';try{myTeam=0;room=null;roomMsg='';opening='';const o=st.opts;await Net.start(true,{team:st.teams[0],opts:{stadium:o.stadium,ball:o.ball,dur:o.dur,n:o.n,rain:o.rain,crazy:o.crazy}},cb)}catch(e){b.disabled=false;b.textContent='Criar sala';say('sMsg',e.message)}}
-async function join(code){code=String(code||'').trim().toUpperCase();if(!/^[A-HJ-NP-Z2-9]{5}$/.test(code)){say('fMsg','O código tem 5 letras ou números.');return}say('fMsg','');const b=$('fJoin');if(b)b.disabled=true;try{myTeam=1;room=null;roomMsg='';opening='';await Net.start(false,{code,team:st.teams[0]},cb)}catch(e){if(b)b.disabled=false;if(!$('fMsg')){friend()}say('fMsg',e.message)}}
+async function createRoom(){const b=$('go');b.disabled=true;b.textContent='Criando…';try{Net.use(place());if(App){where==='web'?App.internet():App.hospedar(true)}myTeam=0;room=null;roomMsg='';opening='';const o=st.opts;await Net.start(true,{team:st.teams[0],opts:{stadium:o.stadium,ball:o.ball,dur:o.dur,n:o.n,rain:o.rain,crazy:o.crazy}},cb)}catch(e){b.disabled=false;b.textContent='Criar sala';say('sMsg',e.message)}}
+async function join(code,at){code=String(code||'').trim().toUpperCase();const w=App?where:'',m='fMsg'+w;if(!/^[A-HJ-NP-Z2-9]{5}$/.test(code)){say(m,'O código tem 5 letras ou números.');return}if(!at)say(m,'');const b=$('fJoin'+w);if(b)b.disabled=true;try{Net.use(at||place());if(App&&!at)App.internet();myTeam=1;room=null;roomMsg='';opening='';await Net.start(false,{code,team:st.teams[0]},cb)}catch(e){if(at)throw e;if(b)b.disabled=false;if(!$(m))friend();say(m,e.message)}}
 function lobby(){
- if(!room||!Net.on)return;const r=room,A=r.teams[0],B=r.teams[1],s=Data.STADIUMS.find(x=>x.id===r.opts.stadium),base=lanInfo?.lan?.length&&/^(localhost|127\.)/.test(location.hostname)?lanInfo.lan[0]:location.origin,url=`${base}/?sala=${r.code}`;
- const sig=JSON.stringify([r,Net.open,roomMsg]);if(opening===sig&&$('lob'))return;opening=sig;
- page('Sala do jogo',`<div id="lob" class="paper">${B?'':`<p class="mut" style="text-align:center">Mande este código para o seu amigo</p>`}<div class="code">${r.code}</div>${!B&&myTeam===0?`<canvas id="qr"></canvas><div class="row" style="justify-content:center"><button class="sec blue" id="lShare">Enviar convite</button></div><p class="mut" id="lOk" style="text-align:center"></p>`:''}
+ if(!room||!Net.on)return;const r=room,A=r.teams[0],B=r.teams[1],s=Data.STADIUMS.find(x=>x.id===r.opts.stadium),local=App&&where==='lan',ips=local?JSON.parse(App.enderecos()):[],base=App?(local?(ips[0]?`http://${ips[0]}:8797`:''):Net.SITE):lanInfo?.lan?.length&&/^(localhost|127\.)/.test(location.hostname)?lanInfo.lan[0]:location.origin,url=`${base}/?sala=${r.code}`;
+ const sig=JSON.stringify([r,Net.open,roomMsg,wifi,ips]);if(opening===sig&&$('lob'))return;opening=sig;
+ page('Sala do jogo',`<div id="lob" class="paper">${B?'':`<p class="mut" style="text-align:center">Mande este código para o seu amigo</p>`}<div class="code">${r.code}</div>${!B&&myTeam===0?`${local&&wifi?`<p class="mut" style="text-align:center"><b>1.</b> Conecte o amigo no Wi-Fi <b>${esc(wifi.nome)}</b>, senha <b>${esc(wifi.senha||'sem senha')}</b></p><canvas id="qrw" class="qr"></canvas><p class="mut" style="text-align:center"><b>2.</b> Depois, aponte a câmera para entrar na sala</p>`:''}${base?'':'<p class="msg err">Este celular não está em nenhum Wi-Fi. Volte e crie uma rede.</p>'}<canvas id="qr" class="qr" ${base?'':'hidden'}></canvas><div class="row" style="justify-content:center"><button class="sec blue" id="lShare">Enviar convite</button></div><p class="mut" id="lOk" style="text-align:center"></p>`:''}
  <div class="vs gap"><div>${A?`<canvas id="v0"></canvas><b>${esc(A.name)}</b>`:'<b>Saiu</b>'}</div><i>x</i><div>${B?`<canvas id="v1"></canvas><b>${esc(B.name)}</b>`:'<b style="color:#4d6355">Esperando o amigo…</b>'}</div></div>
  <p class="mut gap" style="text-align:center">${s.name}, ${r.opts.dur/60} min, ${r.opts.n} contra ${r.opts.n}</p>${roomMsg?`<p class="msg">${esc(roomMsg)}</p>`:B&&!Net.open?'<p class="msg">Conectando os aparelhos…</p>':B&&myTeam===1?'<p class="msg">Tudo certo! Quem criou a sala começa o jogo.</p>':''}</div>`,
  {back:()=>{Net.stop();room=null;friend()},foot:myTeam===0?`<button class="big" id="lGo" ${Net.open&&B?'':'disabled'}>Começar o jogo</button>`:''});
  if(A)badgeOn($('v0'),A,200);if(B)badgeOn($('v1'),B,200);
- if($('qr')&&typeof qrcode==='function'){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=$('qr'),z=6;c.width=c.height=(n+4)*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#14281c';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))g.fillRect((j+2)*z,(i+2)*z,z,z)}
- on('#lShare',async()=>{const text=`Bora jogar Golaço! Sala ${r.code}`;try{if(navigator.share)return await navigator.share({title:'Golaço!',text,url});await navigator.clipboard.writeText(text+' '+url);$('lOk').textContent='Convite copiado. É só colar na conversa.'}catch(e){if(e.name!=='AbortError')$('lOk').textContent=url}});
+ const qr=(c,text)=>{if(!c||typeof qrcode!=='function')return;const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),z=6;c.width=c.height=(n+4)*z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#14281c';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))g.fillRect((j+2)*z,(i+2)*z,z,z)};
+ qr($('qr'),url);if(wifi){const w=t=>String(t).replace(/([\\;,:"])/g,'\\$1');qr($('qrw'),`WIFI:T:${wifi.senha?'WPA':'nopass'};S:${w(wifi.nome)};${wifi.senha?`P:${w(wifi.senha)};`:''};`)}
+ on('#lShare',async()=>{const text=`Bora jogar Golaço! Sala ${r.code}`;if(App)return App.compartilhar(text+' '+url);try{if(navigator.share)return await navigator.share({title:'Golaço!',text,url});await navigator.clipboard.writeText(text+' '+url);$('lOk').textContent='Convite copiado. É só colar na conversa.'}catch(e){if(e.name!=='AbortError')$('lOk').textContent=url}});
  on('#lGo',()=>{const seed=Math.random()*1e9|0;Net.send({k:'go',seed});netPlay(seed)});
 }
 function netPlay(seed){const r=room;if(!r?.teams[0]||!r.teams[1])return;play({teams:r.teams,human:[true,true],kind:'net',net:true,host:myTeam===0,seed,opts:{...r.opts}})}
@@ -131,8 +143,8 @@ let M=null,raf=0,rot=false,SW=0,SH=0;const stage=$('stage'),cv=$('cv'),ui=$('ui'
 function fit(){if(stage.hidden)return;const w=innerWidth,h=innerHeight;rot=h>w&&(touch||w<700);SW=rot?h:w;SH=rot?w:h;stage.style.width=SW+'px';stage.style.height=SH+'px';stage.style.transform=rot?`translateX(${w}px) rotate(90deg)`:'none';const r=Math.min(devicePixelRatio||1,SW>1100?1.5:2);M?.resize(SW,SH,r)}
 addEventListener('resize',()=>{fit();if(!$('home').hidden)cache.w=0});
 const toStage=e=>rot?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
-async function landscape(){stage.hidden=false;$('home').hidden=$('page').hidden=true;document.body.style.overflow='hidden';fit();if(touch){try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'})}catch{}try{await screen.orientation?.lock?.('landscape')}catch{}}fit()}
-function portrait(){document.body.style.overflow='';try{screen.orientation?.unlock?.()}catch{}if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
+async function landscape(){stage.hidden=false;$('home').hidden=$('page').hidden=true;document.body.style.overflow='hidden';fit();if(App)App.paisagem(true);else if(touch){try{await document.documentElement.requestFullscreen?.({navigationUI:'hide'})}catch{}try{await screen.orientation?.lock?.('landscape')}catch{}}fit()}
+function portrait(){document.body.style.overflow='';if(App)return App.paisagem(false);try{screen.orientation?.unlock?.()}catch{}if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
 function stopMatch(){cancelAnimationFrame(raf);if(M){M=null;portrait()}ui.innerHTML='';ui.className='';stage.hidden=true}
 let talkT=0;function talk(t,ms=1900){const e=$('talk');if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(talkT);talkT=setTimeout(()=>e.hidden=true,ms)}
 let callT=0;function call(t,sub='',ms=1500){const e=$('call');if(!e)return;e.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');e.className='';void e.offsetWidth;e.className='pop';clearTimeout(callT);callT=setTimeout(()=>e.textContent='',ms)}
@@ -210,7 +222,7 @@ function onNet(m){const X=M;
 }
 function pause(){const X=M;if(!X||X.pen&&false)return;if(document.querySelector('.ov'))return;X.paused=true;panel(`<h2>${X.net?'Menu':'Jogo pausado'}</h2>${X.net?'<p>O jogo com o amigo continua correndo.</p>':''}<div class="row"><button class="sec" data-a="sair">Sair do jogo</button><button class="sec" data-a="som">${st.som?'Desligar som':'Ligar som'}</button></div><button class="big gap" data-a="ok">Continuar</button>`,{ok(){X.paused=false},som(){st.som=!st.som;save();Sound.cfg.som=st.som;Sound.apply();X.paused=false},sair(){const k=X.cfg?.kind;home();if(k==='copa')cup()}})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&M&&!M.net&&!M.pen&&!M.fin)pause()});
-addEventListener('popstate',()=>{if(M&&!M.fin){history.pushState(1,'');pause()}else if(!$('page').hidden){history.pushState(1,'');back()}});try{history.pushState(1,'')}catch{}
+addEventListener('popstate',()=>{if(App)return;if(M&&!M.fin){history.pushState(1,'');pause()}else if(!$('page').hidden){history.pushState(1,'');back()}});try{history.pushState(1,'')}catch{}
 function result(X,v){
  const {cfg,teams,pts,gl,all,o}=X,me=cfg.net&&!cfg.host?1:0,[a,b]=v.score,duo=cfg.kind==='duo',my=v.score[me],op=v.score[1-me],win=my>op,tie=my===op;
  const wt=a===b?-1:a>b?0:1;let best=0,bs=-1;pts.forEach((p,i)=>{const q=p+(Math.floor(i/o.n)===wt?1.5:0);if(q>bs){bs=q;best=i}});const bt=Math.floor(best/o.n),bi=best%o.n;
@@ -243,8 +255,8 @@ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{Sound.sfx('ta
 $('bTeam').onclick=()=>{Sound.sfx('tap');wizard(0,0,home)};$('bAlbum').onclick=()=>{Sound.sfx('tap');album()};$('bCfg').onclick=()=>{Sound.sfx('tap');settings()};
 $('bSom').onclick=()=>{st.som=!st.som;save();Sound.cfg.som=st.som;Sound.apply();sndIcon()};
 function photo(t){requestAnimationFrame(photo);if($('home').hidden||t-photoT<(calm?1e4:50)&&cache.w)return;photoT=t;const c=$('photo'),r=Math.min(2,devicePixelRatio||1),T=st.teams[0];T.rev=rev;Render.teamPhoto(c,T,st.opts.stadium,Math.round(c.clientWidth*r),Math.round(c.clientHeight*r),t/1000,cache)}
-const boot=()=>{home();requestAnimationFrame(photo);const q=new URLSearchParams(location.search).get('sala');if(q&&!Net.OFF){try{history.replaceState(1,'',location.pathname)}catch{}const enter=()=>{friend();$('fCode').value=q.toUpperCase();join(q)};st.ready?enter():wizard(0,0,enter)}};
-window.GOLACO={get M(){return M},st,pads};
+const boot=()=>{home();requestAnimationFrame(photo);const q=new URLSearchParams(location.search).get('sala');if(q&&!Net.OFF&&!App){try{history.replaceState(1,'',location.pathname)}catch{}const go=()=>{friend();$('fCode').value=q.toUpperCase();join(q)};st.ready?go():wizard(0,0,go)}};
+window.GOLACO={get M(){return M},st,pads,voltar(){if(M&&!M.fin){pause();return true}if(M)return true;if(!$('page').hidden){back();return true}return false}};
 Promise.race([Promise.all([document.fonts.load('20px "Titan One"'),document.fonts.load('700 20px "Baloo 2"')]),new Promise(r=>setTimeout(r,1500))]).then(boot,boot);
-if('serviceWorker'in navigator&&!Net.OFF&&location.protocol.startsWith('http'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&!Net.OFF&&!App&&location.protocol.startsWith('http'))navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
