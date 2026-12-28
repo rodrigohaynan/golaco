@@ -1,0 +1,106 @@
+index.html 280 KB versão 07e2cfe4f7
+
+> golaco@1.1.2 test
+> node --test test/jogo.test.mjs test/sala.test.mjs
+
+TAP version 13
+#   humano simples no Fácil: 91 x 1 em 12 jogos
+# Subtest: toda partida termina, em todos os estádios e modos
+ok 1 - toda partida termina, em todos os estádios e modos
+  ---
+  duration_ms: 546.682295
+  type: 'test'
+  ...
+# Subtest: criança parada ou apertando tudo não trava o jogo
+ok 2 - criança parada ou apertando tudo não trava o jogo
+  ---
+  duration_ms: 120.664403
+  type: 'test'
+  ...
+# Subtest: quem corre para o gol e chuta consegue marcar no Fácil
+ok 3 - quem corre para o gol e chuta consegue marcar no Fácil
+  ---
+  duration_ms: 907.224989
+  type: 'test'
+  ...
+# Subtest: retrato para rede ida e volta e pequeno
+ok 4 - retrato para rede ida e volta e pequeno
+  ---
+  duration_ms: 43.67142
+  type: 'test'
+  ...
+# Subtest: times recebidos de fora são limpos
+ok 5 - times recebidos de fora são limpos
+  ---
+  duration_ms: 0.791899
+  type: 'test'
+  ...
+# Subtest: uniformes nunca ficam iguais em campo
+ok 6 - uniformes nunca ficam iguais em campo
+  ---
+  duration_ms: 0.721793
+  type: 'test'
+  ...
+# Subtest: nomes sorteados e adversários passam no filtro
+ok 7 - nomes sorteados e adversários passam no filtro
+  ---
+  duration_ms: 3.755014
+  type: 'test'
+  ...
+# Subtest: time masculino ou feminino por inteiro, em nome e aparência
+ok 8 - time masculino ou feminino por inteiro, em nome e aparência
+  ---
+  duration_ms: 11.810038
+  type: 'test'
+  ...
+# Subtest: criar, entrar, trocar convite de conexão e sair
+ok 9 - criar, entrar, trocar convite de conexão e sair
+  ---
+  duration_ms: 2.980662
+  type: 'test'
+  ...
+# Subtest: vaga abandonada é liberada e página atualizada recupera a vaga
+ok 10 - vaga abandonada é liberada e página atualizada recupera a vaga
+  ---
+  duration_ms: 1.293439
+  type: 'test'
+  ...
+# Subtest: nome feio é recusado
+ok 11 - nome feio é recusado
+  ---
+  duration_ms: 0.196267
+  type: 'test'
+  ...
+# Subtest: repasse local entrega tudo em ordem e só existe no servidor local
+ok 12 - repasse local entrega tudo em ordem e só existe no servidor local
+  ---
+  duration_ms: 0.801914
+  type: 'test'
+  ...
+# Subtest: nuvem: dois amigos disputando a mesma vaga, só um entra
+ok 13 - nuvem: dois amigos disputando a mesma vaga, só um entra
+  ---
+  duration_ms: 23.558463
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1709.652255
+Note: android/src/br/com/cotidiana/golaco/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA256withRSA) with a validity of 10,000 days
+	for: CN=Golaco Teste
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
