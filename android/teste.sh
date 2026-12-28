@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Abre o APK em um emulador, testa a sala local e tira fotos das telas.
 set -x
-OUT="$1"; cd "$(dirname "$0")/.."; IMG='system-images;android-34;google_apis;x86_64'
+OUT="$1"; export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; cd "$(dirname "$0")/.."; IMG='system-images;android-34;google_apis;x86_64'
 M="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"; BIN="$(dirname "$M")"
 yes | "$M" "$IMG" emulator platform-tools > /dev/null
 echo no | "$BIN/avdmanager" create avd -n t -k "$IMG" -d pixel_6 --force
-"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > /dev/null 2>&1 &
-ADB="$ANDROID_HOME/platform-tools/adb"; $ADB wait-for-device
+"$ANDROID_HOME/emulator/emulator" -avd t -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > "$OUT/emulador.txt" 2>&1 &
+ADB="$ANDROID_HOME/platform-tools/adb"; timeout 180 $ADB wait-for-device || { cat "$OUT/emulador.txt"; ls -la "$ANDROID_AVD_HOME" /dev/kvm; exit 1; }
 for i in $(seq 90); do [ "$($ADB shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 8
 $ADB install -r android/build/Golaco-*.apk; $ADB logcat -c
 $ADB shell am start -W -n br.com.cotidiana.golaco/.MainActivity; sleep 12
