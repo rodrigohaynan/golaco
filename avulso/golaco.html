@@ -3597,7 +3597,9 @@ document.addEventListener('contextmenu',e=>{if(M)e.preventDefault()});
 // ---------- partida ----------
 const PHRASES=['Boa!','Que golaço!','Quase!','Valeu!','Bora!','Jogou muito!'];
 function play(cfg){
- stopMatch();const o=cfg.opts||{...st.opts},A=cfg.teams[0],B=cfg.teams[1],teams=[A,{...B,kit:Data.awayKit(A.kit,B.kit)}],me=cfg.kind==='duo'?-1:cfg.net?(cfg.host?0:1):0,duo=cfg.kind==='duo',guest=cfg.net&&!cfg.host;
+ stopMatch();const o=cfg.opts||{...st.opts},
+  // no 3 contra 3 entram goleiro, meio-campo e atacante, que é a criança
+  [A,B]=cfg.teams.map(t=>o.n===3?{...t,players:[0,2,4].map(i=>t.players[i])}:t),teams=[A,{...B,kit:Data.awayKit(A.kit,B.kit)}],me=cfg.kind==='duo'?-1:cfg.net?(cfg.host?0:1):0,duo=cfg.kind==='duo',guest=cfg.net&&!cfg.host;
  const S=guest?null:Engine.create({teams,stadium:o.stadium,n:o.n,dur:o.dur,level:cfg.kind==='bot'||cfg.kind==='copa'?o.level:1,human:cfg.human,crazy:o.crazy,rain:o.rain,replay:true,seed:cfg.seed});
  const R=Render.create(cv,{teams,stadium:o.stadium,n:o.n,rain:o.rain,ball:o.ball,mirror:guest,me,calm:st.calm});
  const all=[...teams[0].players.slice(0,o.n),...teams[1].players.slice(0,o.n)],pts=all.map(()=>0),gl=all.map(()=>0);
