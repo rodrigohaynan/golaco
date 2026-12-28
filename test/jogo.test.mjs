@@ -7,3 +7,9 @@ test('retrato para rede ida e volta e pequeno',()=>{const S=run({human:[false,fa
 test('times recebidos de fora são limpos',()=>{const t=Data.cleanTeam({name:'<b>x</b>'.repeat(9),kit:{c1:'red;}'},players:[{name:'a\u0000b',num:999,st:{vel:5,chu:5,dri:5,def:5}},null]});assert.ok(!/[<>]/.test(t.name)&&t.name.length<=20);assert.ok(Data.COLORS.includes(t.kit.c1));assert.equal(t.players.length,5);assert.equal(t.players[0].num,99);assert.equal(Object.values(t.players[0].st).reduce((a,b)=>a+b),12)});
 test('uniformes nunca ficam iguais em campo',()=>{for(let i=0;i<400;i++){const a=Data.randomKit(),b=Data.awayKit(a,Data.randomKit());assert.ok(Data.dist(a.c1,b.c1)>115)}});
 test('nomes sorteados e adversários passam no filtro',()=>{for(let i=0;i<200;i++)assert.equal(Data.rudeTeam(Data.randomTeam()),null);for(const r of Data.RIVALS)assert.equal(Data.rudeTeam(r),null);assert.ok(Data.rude('p0rr4'))});
+test('time masculino ou feminino por inteiro, em nome e aparência',()=>{
+ const ok=t=>{for(const p of t.players){assert.equal(p.g,t.g);assert.ok(Data.HAIR_OF[t.g].some(h=>h[0]===p.hair),p.hair);assert.ok(Data.ACC_OF[t.g].some(a=>a[0]===p.acc),p.acc);const q=Data.guess(p.name);assert.ok(!q||q===t.g,p.name+' em '+t.g)}};
+ for(const g of ['m','f'])for(let i=0;i<150;i++){const t=Data.randomTeam(g);ok(t);ok(Data.cleanTeam(t));ok(Data.setGender(t,g==='m'?'f':'m'))}for(const r of Data.RIVALS)for(const g of ['m','f'])for(const p of r[g].players)assert.ok(p.g===g&&Data.HAIR_OF[g].some(h=>h[0]===p.hair)&&Data.ACC_OF[g].some(a=>a[0]===p.acc));
+ for(const n of Data.NAME_OF.m)assert.equal(Data.guess(n),'m',n);for(const n of Data.NAME_OF.f)assert.equal(Data.guess(n),'f',n);
+ // time salvo antes desta versão
+ const v=Data.cleanTeam({name:'X',players:['Rafa','Sofi','João','Nando','Rodrigo'].map((name,i)=>({name,num:i+1,hair:'trancas',acc:'laco'}))});assert.equal(v.g,'m');ok(v);assert.equal(v.players[4].name,'Rodrigo');assert.notEqual(v.players[1].name,'Sofi')});

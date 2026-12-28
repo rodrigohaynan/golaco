@@ -2466,14 +2466,23 @@ const SKIN=['#ffd9b8','#f3b98a','#d9935f','#a9673d','#7a4527','#4f2c1a'];
 const HAIR=['#1f1a24','#4a2b1c','#8a4f24','#e0a93a','#c8452e','#8d949e','#2f7de0','#e0559f'];
 const COLORS=['#e5242f','#f58220','#ffd21f','#2fae4a','#0c6b3a','#23b8d8','#1b4fd8','#17224f','#7a37c8','#f062a6','#ffffff','#20242c'];
 const COLOR_NAMES=['Vermelho','Laranja','Amarelo','Verde','Verde-escuro','Azul-claro','Azul','Azul-marinho','Roxo','Rosa','Branco','Preto'];
-const HAIRS=[['curto','Curto'],['cacheado','Cacheado'],['comprido','Comprido'],['rabo','Rabo de cavalo'],['trancas','Tranças'],['moicano','Moicano'],['coque','Coque'],['careca','Careca']];
-const ACCS=[['nada','Nada'],['oculos','Óculos'],['faixa','Faixa'],['laco','Laço'],['bone','Boné']];
+// Cada time é todo masculino (m) ou todo feminino (f): cabelo, acessório e nome seguem o time.
+const HAIR_OF={m:[['curto','Curto'],['topete','Topete'],['cacheado','Cacheado'],['raspado','Raspado'],['moicano','Moicano'],['careca','Careca']],
+ f:[['comprido','Comprido'],['rabo','Rabo de cavalo'],['chiquinhas','Chiquinhas'],['trancas','Tranças'],['cacheado','Cacheado'],['coque','Coque']]};
+const ACC_OF={m:[['nada','Nada'],['oculos','Óculos'],['faixa','Faixa'],['bone','Boné']],f:[['nada','Nada'],['laco','Laço'],['oculos','Óculos'],['faixa','Faixa'],['bone','Boné']]};
 const PATS=[['liso','Liso'],['listras','Listras'],['faixas','Faixas'],['diagonal','Diagonal'],['metades','Metades'],['xadrez','Xadrez'],['mangas','Mangas'],['raio','Raio']];
 const ICONS=[['estrela','Estrela'],['raio','Raio'],['coroa','Coroa'],['pata','Pata'],['fogo','Fogo'],['bola','Bola'],['foguete','Foguete'],['coracao','Coração']];
 const SHAPES=['escudo','redondo','bandeira'];
 const STATS=[['vel','Velocidade'],['chu','Chute'],['dri','Drible'],['def','Defesa']];
 const POINTS=12;
-const NAMES='Ana Bia Caio Davi Duda Enzo Gael Guga Iara Isa João Juju Kauã Lara Léo Lia Lucas Luna Malu Manu Mel Nando Nina Otto Pedro Rafa Ravi Rosa Sofi Téo Tito Vini Yara Zeca'.split(' ');
+const NAME_OF={m:'André Beto Caio Davi Enzo Gael Guga Heitor Hugo Igor João Kauã Léo Lucas Miguel Nando Otto Pedro Ravi Téo Tito Vini Zeca'.split(' '),
+ f:'Alice Ana Bela Bia Clara Helena Iara Isa Júlia Lara Lia Lívia Luna Malu Manu Maya Mel Nina Rosa Sofi Yara'.split(' ')};
+// Palpite pelo nome digitado; null quando dá para os dois.
+const plain=n=>String(n).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().trim().split(/\s+/)[0]||'';
+const KNOWN={m:new Set([...NAME_OF.m.map(plain),...'luca nicolas noah joshua felipe henrique jorge jose guilherme vicente dante jaime wallace alexandre filipe luis luiz gabriel rafael samuel daniel arthur artur theo matheus mateus thiago tiago carlos marcos'.split(' ')]),
+ f:new Set([...NAME_OF.f.map(plain),...'isabel raquel ester esther miriam carmen ines agnes liz iris thais lais tais beatriz sophie nicole michele michelle ruth evelyn yasmin jasmin gigi liene mari jaqueline caroline karine aline elaine rose simone ivone emily heloise eloa lili'.split(' ')])};
+const UNI=new Set('rafa dani juju ale gabi sasha kim cris duda ariel noa jo'.split(' '));
+function guess(name){const n=plain(name);if(n.length<2||UNI.has(n))return null;if(KNOWN.m.has(n))return 'm';if(KNOWN.f.has(n))return 'f';if(n.length>2&&/a$/.test(n))return 'f';if(n.length>3&&/(o|os|or|son|ton|el|ur|us|ique)$/.test(n))return 'm';return null}
 const TEAM_A=['Estrelas','Furacão','Trovão','Unidos','Craques','Foguetes','Relâmpago','Turma'];
 const TEAM_B=['do Bairro','da Vila','do Recreio','da Escola','do Sol','da Rua 7','do Parque','da Praça'];
 
@@ -2491,30 +2500,36 @@ function rude(text){
 const clean=(s,max,d)=>{s=String(s??'').replace(/[\u0000-\u001F\u007F<>\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'').replace(/\s+/g,' ').trim();return [...s].slice(0,max).join('')||d};
 
 function randomStats(){const s={vel:1,chu:1,dri:1,def:1},k=Object.keys(s);let n=POINTS-4;while(n){const i=rnd(k);if(s[i]<5){s[i]++;n--}}return s}
-function randomPlayer(i,used=[]){
- const free=NAMES.filter(n=>!used.includes(n)),st=randomStats();
+function randomPlayer(i,used=[],g='m'){
+ const free=NAME_OF[g].filter(n=>!used.includes(n)),st=randomStats();
  if(i===0&&st.def<4){const m=['vel','chu','dri'].sort((a,b)=>st[b]-st[a]);while(st.def<4){st[m.sort((a,b)=>st[b]-st[a])[0]]--;st.def++}}
- return {name:rnd(free),num:i===0?1:[0,7,10,9,11][i],skin:rnd(SKIN),hair:rnd(HAIRS)[0],hc:rnd(HAIR.slice(0,5)),acc:Math.random()<.45?rnd(ACCS)[0]:'nada',size:int(Math.random()*2.99-.49,0,2,1),st};
+ return {g,name:rnd(free),num:i===0?1:[0,7,10,9,11][i],skin:rnd(SKIN),hair:rnd(HAIR_OF[g])[0],hc:rnd(HAIR.slice(0,5)),acc:Math.random()<.45?rnd(ACC_OF[g])[0]:'nada',size:int(Math.random()*2.99-.49,0,2,1),st};
 }
 function randomKit(){let c1=rnd(COLORS),c2=rnd(COLORS);while(dist(c1,c2)<130)c2=rnd(COLORS);return {pat:rnd(PATS)[0],c1,c2,sh:rnd([c1,c2]),so:rnd([c1,c2])}}
-function randomTeam(){
+function randomTeam(g=rnd(['m','f'])){
  const kit=randomKit(),players=[];
- for(let i=0;i<5;i++)players.push(randomPlayer(i,players.map(p=>p.name)));
- return {name:rnd(TEAM_A)+' '+rnd(TEAM_B),badge:{sh:rnd(SHAPES),ic:rnd(ICONS)[0]},kit,players};
+ for(let i=0;i<5;i++)players.push(randomPlayer(i,players.map(p=>p.name),g));
+ return {g,name:rnd(TEAM_A)+' '+rnd(TEAM_B),badge:{sh:rnd(SHAPES),ic:rnd(ICONS)[0]},kit,players};
 }
+// Muda o time inteiro: aparência de todos e só os nomes que são do outro grupo.
+function setGender(t,g){
+ t.g=g;const used=t.players.map(p=>p.name);
+ t.players.forEach((p,i)=>{p.g=g;if(!HAIR_OF[g].some(h=>h[0]===p.hair))p.hair=HAIR_OF[g][(i*2+p.num)%6][0];if(!ACC_OF[g].some(a=>a[0]===p.acc))p.acc='nada';
+  const q=guess(p.name);if(q&&q!==g){p.name=rnd(NAME_OF[g].filter(n=>!used.includes(n)));used.push(p.name)}});return t}
 // Tudo o que chega de outro aparelho passa por aqui antes de ir para a tela.
 function cleanTeam(t){
  t=t&&typeof t==='object'?t:{};const k=t.kit||{},b=t.badge||{},src=Array.isArray(t.players)?t.players:[];
- const col=(v,d)=>one(v,COLORS,d);
+ const col=(v,d)=>one(v,COLORS,d),old=t.g!=='m'&&t.g!=='f',g=old?guess(src[4]?.name)||'m':t.g;
  const players=[];
  for(let i=0;i<5;i++){
   const p=src[i]||{},s=p.st||{},st={};let sum=0;
   for(const [key] of STATS){st[key]=int(s[key],1,5,3);sum+=st[key]}
   while(sum>POINTS){const m=Object.keys(st).sort((a,b)=>st[b]-st[a])[0];st[m]--;sum--}
-  players.push({name:clean(p.name,10,'Craque '+(i+1)),num:int(p.num,1,99,i+1),skin:one(p.skin,SKIN,SKIN[2]),hair:one(p.hair,HAIRS.map(x=>x[0]),'curto'),hc:one(p.hc,HAIR,HAIR[0]),acc:one(p.acc,ACCS.map(x=>x[0]),'nada'),size:int(p.size,0,2,1),st});
+  players.push({g,name:clean(p.name,10,'Craque '+(i+1)),num:int(p.num,1,99,i+1),skin:one(p.skin,SKIN,SKIN[2]),hair:one(p.hair,HAIR_OF[g].map(x=>x[0]),HAIR_OF[g][(i*2+int(p.num,1,99,i))%6][0]),hc:one(p.hc,HAIR,HAIR[0]),acc:one(p.acc,ACC_OF[g].map(x=>x[0]),'nada'),size:int(p.size,0,2,1),st});
  }
- return {name:clean(t.name,20,'Meu Time'),badge:{sh:one(b.sh,SHAPES,'escudo'),ic:one(b.ic,ICONS.map(x=>x[0]),'estrela')},
+ const out={g,name:clean(t.name,20,'Meu Time'),badge:{sh:one(b.sh,SHAPES,'escudo'),ic:one(b.ic,ICONS.map(x=>x[0]),'estrela')},
   kit:{pat:one(k.pat,PATS.map(x=>x[0]),'liso'),c1:col(k.c1,COLORS[6]),c2:col(k.c2,COLORS[10]),sh:col(k.sh,COLORS[10]),so:col(k.so,COLORS[6])},players};
+ return old?setGender(out,g):out; // times salvos antes da separação
 }
 const rudeTeam=t=>[t.name,...t.players.map(p=>p.name)].find(rude)||null;
 
@@ -2541,9 +2556,9 @@ const RIVALS=[
  mk('Onças Pintadas','pata','escudo','raio','#ffd21f','#20242c','#20242c',3,'Pinta Garra Onci Rugido Mancha')
 ].map((t,k)=>{
  const h=n=>((k+1)*73+n*37)%97; // aparência fixa para cada adversário
- const L=[1,1,1,1,1].map((_,i)=>({name:t.names[i],num:i?[0,7,10,9,11][i]:1,skin:SKIN[h(i)%6],hair:HAIRS[h(i+5)%8][0],hc:HAIR[h(i+9)%5],acc:ACCS[h(i+3)%9%5][0],size:h(i+2)%3,
+ const make=g=>[1,1,1,1,1].map((_,i)=>({g,name:t.names[i],num:i?[0,7,10,9,11][i]:1,skin:SKIN[h(i)%6],hair:HAIR_OF[g][(h(i+5)+i)%6][0],hc:HAIR[h(i+9)%5],acc:h(i+3)%2?'nada':ACC_OF[g][h(i+3)%ACC_OF[g].length][0],size:h(i+2)%3,
   st:i===0?{vel:2,chu:2,dri:2,def:3+(t.skill>1)+(t.skill>2)}:{vel:2+(h(i)%2)+(t.skill>2),chu:2+(h(i+1)%3),dri:2+(h(i+2)%2)+(t.skill>1),def:2+(h(i+4)%3)}}));
- return {name:t.name,badge:t.badge,kit:t.kit,players:L,skill:t.skill};
+ const of=g=>({g,name:t.name,badge:t.badge,kit:t.kit,players:make(g),skill:t.skill});return {...of('m'),m:of('m'),f:of('f')};
 });
 
 const STADIUMS=[
@@ -2556,7 +2571,7 @@ const STADIUMS=[
 const BALLS=[
  {id:'classica',name:'Clássica'},{id:'colorida',name:'Colorida'},
  {id:'melancia',name:'Melancia',need:'gol1'},{id:'fogo',name:'De fogo',need:'super'},{id:'planeta',name:'Planeta',need:'lua'},{id:'ouro',name:'De ouro',need:'copa'}];
-return {SKIN,HAIR,COLORS,COLOR_NAMES,HAIRS,ACCS,PATS,ICONS,SHAPES,STATS,POINTS,NAMES,RIVALS,STADIUMS,BALLS,rude,rudeTeam,clean,cleanTeam,randomTeam,randomPlayer,randomKit,randomStats,awayKit,dist,rgb};
+return {SKIN,HAIR,COLORS,COLOR_NAMES,HAIR_OF,ACC_OF,NAME_OF,guess,setGender,PATS,ICONS,SHAPES,STATS,POINTS,RIVALS,STADIUMS,BALLS,rude,rudeTeam,clean,cleanTeam,randomTeam,randomPlayer,randomKit,randomStats,awayKit,dist,rgb};
 })();
 if(typeof module!=='undefined')module.exports=Data;
 
@@ -2927,47 +2942,55 @@ function L(c,pts,color,w){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1])
 
 // Cabeça com raio 1 em volta de (0,0). view: 0 de frente, 1 de lado, 2 de costas.
 function head(c,p,view,mood,kit){
- const h=p.hc,hs=shade(h,-.28),hl=shade(h,.28),s=p.skin,ss=shade(s,-.17),f=view===1?.3:0,H=p.hair;
+ const girl=p.g==='f',h=p.hc,hs=shade(h,-.28),hl=shade(h,.28),s=p.skin,ss=shade(s,-.17),f=view===1?.3:0,H=p.hair;
  // cabelo atrás
  if(H==='comprido')P(c,view===1?'M-.9 -.4Q-1.5 .5 -1.15 1.25Q-.6 1.5 .1 1.05L.3 -.3Z':'M-1 -.5Q-1.4 .6 -1.1 1.2Q0 1.55 1.1 1.2Q1.4 .6 1 -.5Z',h);
  if(H==='rabo'){if(view===1)P(c,'M-.7 -.6Q-1.7 -.9 -1.75 .05Q-1.75 .75 -1.35 1Q-1.4 .3 -.8 0Z',h);else if(view===0)P(c,'M.5 -.8Q1.6 -1.2 1.55 -.2Q1.6 .4 1.25 .75Q1.25 0 .7 -.3Z',h)}
  if(H==='trancas')for(const x of view===1?[-.75]:[-1,1])for(let i=0;i<4;i++)E(c,x*(1+i*.05),.25+i*.33,.21,.21,h,INK,.07);
+ if(H==='chiquinhas')for(const x of view===1?[-1.05]:[-1.12,1.12]){P(c,`M${x*.8} -.45Q${x*1.75} -.75 ${x*1.6} .25Q${x*1.45} .8 ${x*1.15} .95Q${x*1.25} .3 ${x*.8} -.1Z`,h);E(c,x*.93,-.32,.15,.18,kit.c1,INK,.07)}
+ if(H==='cacheado'&&girl)for(const [x,y,r] of view===1?[[-1,.35,.4],[-.95,.8,.38],[-.55,1,.34]]:[[-1.05,.35,.38],[-1.05,.8,.36],[1.05,.35,.38],[1.05,.8,.36],[-.75,1.05,.32],[.75,1.05,.32]])E(c,x,y,r,r,h,INK,.09);
  if(H==='coque')E(c,view===1?-.45:0,-1.15,.42,.38,h,INK);
  if(H==='cacheado')for(const [x,y,r] of [[-.95,-.1,.36],[-.85,-.6,.42],[-.45,-1,.44],[.1,-1.12,.46],[.6,-.92,.42],[.92,-.5,.38],[.97,-.05,.32]])E(c,x-(view===1?.1:0),y,r,r,h,INK,.09);
  if(view===2){
   E(c,-.96,.12,.17,.22,s,INK);E(c,.96,.12,.17,.22,s,INK);E(c,0,0,.95,.93,s,INK);
   if(H==='careca'){E(c,0,.05,.93,.88,s);P(c,'M-.4 -.62Q-.1 -.8 .25 -.72',null,shade(s,.4),.1)}
   else if(H==='moicano'){P(c,'M-.24 -.9Q-.3 .5 0 .75Q.3 .5 .24 -.9Q0 -1.5 -.24 -.9Z',h);}
-  else{P(c,H==='curto'?'M-.97 -.05Q-1.05 -1.06 0 -1.08Q1.05 -1.06 .97 -.05Q.8 .62 0 .68Q-.8 .62 -.97 -.05Z':'M-1 0Q-1.05 -1.08 0 -1.1Q1.05 -1.08 1 0Q.9 .85 0 .92Q-.9 .85 -1 0Z',h);P(c,'M-.5 -.72Q-.1 -.92 .3 -.85',null,hl,.1)}
+  else if(H==='raspado')P(c,'M-.94 -.05Q-1 -.98 0 -.99Q1 -.98 .94 -.05Q.75 .45 0 .5Q-.75 .45 -.94 -.05Z',shade(h,.12),INK,.05);
+  else{P(c,H==='curto'||H==='topete'||H==='cacheado'&&!girl?'M-.97 -.05Q-1.05 -1.06 0 -1.08Q1.05 -1.06 .97 -.05Q.8 .62 0 .68Q-.8 .62 -.97 -.05Z':'M-1 0Q-1.05 -1.08 0 -1.1Q1.05 -1.08 1 0Q.9 .85 0 .92Q-.9 .85 -1 0Z',h);P(c,'M-.5 -.72Q-.1 -.92 .3 -.85',null,hl,.1)}
   if(H==='comprido')P(c,'M-1 -.2Q-1.3 .7 -1.05 1.2Q0 1.5 1.05 1.2Q1.3 .7 1 -.2Z',h);
   if(H==='rabo'){P(c,'M-.2 -.5Q-.5 .6 -.05 1.3Q.5 .7 .22 -.5Z',h);E(c,0,-.45,.25,.17,kit.c1,INK)}
+  if(H==='chiquinhas')P(c,'M0 -1.05V.6',null,shade(h,-.35),.07);
+  if(H==='cacheado'&&girl)for(const [x,y] of [[-.75,.75],[-.25,.95],[.3,.95],[.78,.75]])E(c,x,y,.36,.36,h,INK,.09);
   if(H==='coque')E(c,0,-.95,.42,.36,h,INK);
  }else{
   E(c,view===1?-.52:-.96,.14,.18,.23,s,INK);if(!view)E(c,.96,.14,.18,.23,s,INK);
   P(c,'M-.94 -.15Q-.94 -.95 0 -.95Q.94 -.95 .94 -.15Q.94 .5 .5 .8Q0 1.05 -.5 .8Q-.94 .5 -.94 -.15Z',s);
   if(view===1)E(c,-.6,.16,.15,.2,s,INK,.07);
   // cabelo da frente
-  const cap={curto:'M-1 .02Q-1.1 -1.1 .05 -1.13Q1.08 -1.08 .98 -.12Q.78 -.3 .72 -.55Q.35 -.42 .02 -.62Q-.25 -.35 -.7 -.45Q-.85 -.2 -1 .02Z',
+  const cap={topete:'M-.98 .02Q-1.08 -.95 -.62 -1.02Q-.5 -1.5 -.12 -1.2Q.1 -1.65 .4 -1.22Q.85 -1.4 .82 -.95Q1.08 -.75 .98 -.1Q.82 -.5 .55 -.6Q0 -.68 -.6 -.52Q-.86 -.3 -.98 .02Z',
+   raspado:'M-.95 -.12Q-1.02 -.99 0 -1Q1.02 -.99 .95 -.12Q.88 -.52 .55 -.62Q0 -.72 -.55 -.62Q-.88 -.52 -.95 -.12Z',
+   chiquinhas:'M-.98 0Q-1.08 -1.1 0 -1.12Q1.08 -1.1 .98 0Q.85 -.42 .5 -.52L.05 -.8L-.4 -.5Q-.85 -.4 -.98 0Z',curto:'M-1 .02Q-1.1 -1.1 .05 -1.13Q1.08 -1.08 .98 -.12Q.78 -.3 .72 -.55Q.35 -.42 .02 -.62Q-.25 -.35 -.7 -.45Q-.85 -.2 -1 .02Z',
    comprido:'M-1 .35Q-1.12 -1.1 0 -1.13Q1.12 -1.1 1 .35Q.86 0 .8 -.35Q.4 -.45 .12 -.72Q-.25 -.35 -.78 -.35Q-.84 0 -1 .35Z',
    rabo:'M-.98 -.02Q-1.08 -1.1 0 -1.12Q1.08 -1.1 .98 -.02Q.8 -.55 .1 -.68Q-.6 -.6 -.98 -.02Z',
    coque:'M-.98 -.02Q-1.08 -1.1 0 -1.12Q1.08 -1.1 .98 -.02Q.75 -.6 0 -.65Q-.75 -.6 -.98 -.02Z',
    trancas:'M-1 .1Q-1.1 -1.1 0 -1.13Q1.1 -1.1 1 .1Q.85 -.45 .05 -.72Q-.85 -.45 -1 .1Z',
    cacheado:'M-.98 0Q-1.08 -1.05 0 -1.1Q1.08 -1.05 .98 0Q.92 -.3 .66 -.42Q.5 -.62 .25 -.48Q0 -.66 -.25 -.48Q-.5 -.62 -.68 -.42Q-.9 -.3 -.98 0Z',
    moicano:'M-.3 -.62Q-.62 -1.6 .1 -1.7Q.72 -1.55 .42 -.62Q.05 -.45 -.3 -.62Z'}[H];
-  if(cap){P(c,cap,h);if(H!=='moicano')P(c,'M-.55 -.8Q-.2 -1 .22 -.95',null,hl,.1)}else P(c,'M-.5 -.72Q-.2 -.88 .1 -.85',null,shade(s,.45),.11);
+  if(cap){P(c,cap,H==='raspado'?shade(h,.12):h,INK,H==='raspado'?.05:.08);if(H!=='moicano'&&H!=='raspado')P(c,'M-.55 -.8Q-.2 -1 .22 -.95',null,hl,.1)}else P(c,'M-.5 -.72Q-.2 -.88 .1 -.85',null,shade(s,.45),.11);
   if(H==='moicano')P(c,'M-.95 -.1Q-.9 -.6 -.55 -.78M.95 -.1Q.9 -.6 .55 -.78',null,hs,.07);
   // rosto
   const ex=view===1?.33:.38;
   for(const k of view===1?[-.05,.62]:[-ex,ex]){const w=view===1&&k>.5?.17:.2;
    if(mood==='feliz')P(c,`M${k-w} .1Q${k} -.2 ${k+w} .1`,null,INK,.13);
    else{E(c,k,.05,w,.27,'#fff',INK,.06);E(c,k+f*.16,.09,w*.62,.17,INK);E(c,k+f*.16+.05,.01,.055,.06,'#fff')}
-   P(c,mood==='triste'?`M${k-w} ${k<.1?-.3:-.42}L${k+w} ${k<.1?-.42:-.3}`:`M${k-w} -.35Q${k} -.46 ${k+w} -.36`,null,hs,.1);
+   if(girl&&mood!=='feliz'){const e=view===1?1:Math.sign(k);P(c,`M${k-w*e*.9} -.1Q${k} -.27 ${k+w*e} -.08L${k+w*e*1.55} -.2M${k+w*e*.75} -.17L${k+w*e*1.2} -.33`,null,INK,.08)}
+   P(c,mood==='triste'?`M${k-w} ${k<.1?-.3:-.42}L${k+w} ${k<.1?-.42:-.3}`:`M${k-w} -.35Q${k} -.46 ${k+w} -.36`,null,H==='careca'?INK:hs,girl?.07:.14);
   }
-  E(c,(view===1?-.2:-.62),.42,.17,.1,'#f2606a55');E(c,view===1?.82:.62,.42,view===1?.1:.17,.1,'#f2606a55');
+  E(c,(view===1?-.2:-.62),.42,.17,.1,girl?'#f2606a80':'#f2606a38');E(c,view===1?.82:.62,.42,view===1?.1:.17,.1,girl?'#f2606a80':'#f2606a38');
   P(c,`M${f-.06} .33Q${f+.04} .4 ${f+.12} .33`,null,ss,.08);
   if(mood==='feliz'){P(c,`M${f-.32} .48Q${f} .56 ${f+.32} .48Q${f+.24} .86 ${f} .86Q${f-.24} .86 ${f-.32} .48Z`,'#8e2f3f');P(c,`M${f-.25} .52Q${f} .59 ${f+.25} .52L${f+.22} .62Q${f} .67 ${f-.22} .62Z`,'#fff',null)}
   else if(mood==='triste')P(c,`M${f-.2} .7Q${f} .53 ${f+.2} .7`,null,INK,.09);
-  else P(c,`M${f-.24} .56Q${f} .76 ${f+.24} .56`,null,INK,.09);
+  else{if(girl)P(c,`M${f-.15} .63Q${f} .8 ${f+.15} .63Z`,'#e0617a',null);P(c,`M${f-.24} .56Q${f} .76 ${f+.24} .56`,null,INK,.09)}
  }
  if(p.acc==='oculos'&&view!==2){const a=view===1?[-.05,.62]:[-.38,.38];for(const k of a){c.beginPath();c.roundRect(k-.3,-.22,.6,.54,.18);c.fillStyle='#bff0ff55';c.fill();c.strokeStyle='#e5242f';c.lineWidth=.1;c.stroke()}L(c,[[a[0]+.3,0],[a[1]-.3,0]],'#e5242f',.1);L(c,[[a[0]-.3,0],[view===1?-.55:-.92,-.05]],'#e5242f',.1)}
  if(p.acc==='oculos'&&view===2)L(c,[[-.96,-.02],[-.8,-.02]],'#e5242f',.1);
@@ -3427,42 +3450,48 @@ function wizard(ti,step,done,sel=4){
  const note=m=>{let e=$('wMsg');if(!e){e=document.createElement('p');e.id='wMsg';e.className='msg err';$('page').querySelector('.in').append(e)}e.textContent=m;e.scrollIntoView({block:'center'})};
  const again=(s=sel)=>{const y=scrollY;wizard(ti,step,done,s);scrollTo(0,y)};
  let html='';
- if(step===0)html=`<div class="paper"><div class="row" style="justify-content:center"><canvas id="wBadge" style="width:150px;height:150px"></canvas></div>
-  <label for="wMe">${ti?'Nome do amigo':'Seu nome no jogo'}</label><input type="text" id="wMe" maxlength="10" autocomplete="off" value="${st[ti?'ready2':'ready']?esc(t.players[4].name):''}" placeholder="Como a torcida grita?"><p class="mut">Você entra em campo de atacante, com a camisa ${t.players[4].num}.</p>
+ if(step===0)html=`<div class="paper"><div class="lb">Este time é</div><div class="seg"><button data-g="m" class="${t.g==='m'?'on':''}" aria-pressed="${t.g==='m'}">Masculino</button><button data-g="f" class="${t.g==='f'?'on':''}" aria-pressed="${t.g==='f'}">Feminino</button></div><div class="cards gap" style="padding-bottom:16px">${t.players.map((q,i)=>`<div class="fig"><canvas data-fig="${i}"></canvas></div>`).join('')}</div>
+  <label for="wMe">${ti?'Nome do amigo':'Seu nome no jogo'}</label><input type="text" id="wMe" maxlength="10" autocomplete="off" value="${st[ti?'ready2':'ready']?esc(t.players[4].name):''}" placeholder="Como a torcida grita?"><p class="msg" id="wHint" hidden></p><p class="mut">Você entra em campo de atacante, com a camisa ${t.players[4].num}.</p>
   <label class="gap" for="wTeam">Nome do time</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="wTeam" maxlength="20" autocomplete="off" value="${esc(t.name)}"><button class="sec" id="wDice" aria-label="Sortear nome">${ico('dado')}</button></div></div>
-  <div class="paper"><div class="lb">Formato do escudo</div><div class="seg">${Data.SHAPES.map(s=>`<button data-sh="${s}" class="${t.badge.sh===s?'on':''}">${{escudo:'Escudo',redondo:'Redondo',bandeira:'Bandeira'}[s]}</button>`).join('')}</div>
+  <div class="paper"><div class="row" style="justify-content:center"><canvas id="wBadge" style="width:130px;height:130px"></canvas></div><div class="lb">Formato do escudo</div><div class="seg">${Data.SHAPES.map(s=>`<button data-sh="${s}" class="${t.badge.sh===s?'on':''}">${{escudo:'Escudo',redondo:'Redondo',bandeira:'Bandeira'}[s]}</button>`).join('')}</div>
   <div class="lb gap">Símbolo</div><div class="chips">${Data.ICONS.map(([k,n])=>`<button class="chip ${t.badge.ic===k?'on':''}" data-ic="${k}"><canvas data-bic="${k}"></canvas>${n}</button>`).join('')}</div></div>`;
  if(step===1){const k=t.kit,sw=(key,n)=>`<div class="lb gap">${n}</div><div class="sw">${Data.COLORS.map((c,i)=>`<button style="background:${c}" data-c="${key}" data-v="${c}" class="${k[key]===c?'on':''}" aria-label="${n}: ${Data.COLOR_NAMES[i]}" aria-pressed="${k[key]===c}"></button>`).join('')}</div>`;
   html=`<div class="paper"><div class="kitview"><canvas id="wKit"></canvas></div><div class="row gap" style="justify-content:center"><button class="sec blue" id="wRnd">${ico('dado')}Sortear uniforme</button></div></div>
   <div class="paper"><div class="lb">Estampa</div><div class="chips">${Data.PATS.map(([p,n])=>`<button class="chip ${k.pat===p?'on':''}" data-pat="${p}"><canvas data-kp="${p}"></canvas>${n}</button>`).join('')}</div>${sw('c1','Cor da camisa')}${sw('c2','Cor da estampa')}${sw('sh','Calção')}${sw('so','Meião')}</div>`}
- if(step===2){const p=t.players[sel],sum=Object.values(p.st).reduce((a,b)=>a+b,0),left=Data.POINTS-sum,pick=(key,list)=>`<div class="chips" style="grid-template-columns:repeat(4,minmax(0,1fr))">${list.map(([v,n])=>`<button class="chip ${p[key]===v?'on':''}" data-k="${key}" data-v="${v}"><canvas data-head="${key}:${v}"></canvas>${n}</button>`).join('')}</div>`,cols=(key,list,n)=>`<div class="sw" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))">${list.map((c,i)=>`<button style="background:${c}" data-k="${key}" data-v="${c}" class="${p[key]===c?'on':''}" aria-label="${n} ${i+1}"></button>`).join('')}</div>`;
+ if(step===2){const p=t.players[sel],sum=Object.values(p.st).reduce((a,b)=>a+b,0),left=Data.POINTS-sum,pick=(key,list)=>`<div class="chips" style="grid-template-columns:repeat(3,minmax(0,1fr))">${list.map(([v,n])=>`<button class="chip ${p[key]===v?'on':''}" data-k="${key}" data-v="${v}"><canvas data-head="${key}:${v}"></canvas>${n}</button>`).join('')}</div>`,cols=(key,list,n)=>`<div class="sw" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))">${list.map((c,i)=>`<button style="background:${c}" data-k="${key}" data-v="${c}" class="${p[key]===c?'on':''}" aria-label="${n} ${i+1}"></button>`).join('')}</div>`;
   html=`<div class="cards">${t.players.map((q,i)=>`<button class="fig ${i===sel?'on':''}" data-sel="${i}"><canvas data-fig="${i}"></canvas><span>${esc(q.name)}</span></button>`).join('')}</div>
   <div class="row" style="margin-bottom:16px"><button class="sec blue" id="wAll" style="flex:1">${ico('dado')}Sortear todos</button><button class="sec" id="wOne" style="flex:1">${ico('dado')}Só ${esc(p.name)}</button></div>
   <div class="paper"><div class="row" style="flex-wrap:nowrap;align-items:end"><div style="flex:1"><label for="wN">${sel===0?'Goleiro':sel===4?'Atacante':sel===1?'Zagueiro':'Meio-campo'}</label><input type="text" id="wN" maxlength="10" autocomplete="off" value="${esc(p.name)}"></div><div style="width:92px"><label for="wNum">Camisa</label><input type="text" inputmode="numeric" id="wNum" maxlength="2" value="${p.num}"></div></div>
-   <div class="row sp gap"><span class="lb" style="margin:0">Habilidades</span><span class="pts">${left?left+(left>1?' pontos livres':' ponto livre'):'Pontos completos'}</span></div>
+   <p class="msg" id="wHint" hidden></p><div class="row sp gap"><span class="lb" style="margin:0">Habilidades</span><span class="pts">${left?left+(left>1?' pontos livres':' ponto livre'):'Pontos completos'}</span></div>
    ${Data.STATS.map(([k,n])=>`<div class="stat"><span>${n}</span><button data-st="${k}" data-d="-1" ${p.st[k]<=1?'disabled':''} aria-label="Menos ${n}">−</button><div class="pips" role="img" aria-label="${n} ${p.st[k]} de 5">${[1,2,3,4,5].map(i=>`<i class="${i<=p.st[k]?'on':''}"></i>`).join('')}</div><button data-st="${k}" data-d="1" ${p.st[k]>=5||!left?'disabled':''} aria-label="Mais ${n}">+</button></div>`).join('')}
    ${sel===0?'<p class="mut">No goleiro, Defesa é o que mais ajuda a pegar chutes.</p>':''}</div>
-  <div class="paper"><div class="lb">Pele</div>${cols('skin',Data.SKIN,'Tom')}<div class="lb gap">Cabelo</div>${pick('hair',Data.HAIRS)}<div class="lb gap">Cor do cabelo</div>${cols('hc',Data.HAIR,'Cor')}<div class="lb gap">Acessório</div>${pick('acc',Data.ACCS)}<div class="lb gap">Tamanho</div><div class="seg">${['Pequeno','Médio','Grande'].map((n,i)=>`<button data-k="size" data-v="${i}" class="${p.size===i?'on':''}">${n}</button>`).join('')}</div></div>`}
+  <div class="paper"><div class="lb">Pele</div>${cols('skin',Data.SKIN,'Tom')}<div class="lb gap">Cabelo</div>${pick('hair',Data.HAIR_OF[t.g])}<div class="lb gap">Cor do cabelo</div>${cols('hc',Data.HAIR,'Cor')}<div class="lb gap">Acessório</div>${pick('acc',Data.ACC_OF[t.g])}<div class="lb gap">Tamanho</div><div class="seg">${['Pequeno','Médio','Grande'].map((n,i)=>`<button data-k="size" data-v="${i}" class="${p.size===i?'on':''}">${n}</button>`).join('')}</div></div>`}
  page(ti?'Time do amigo: '+titles[step].toLowerCase():titles[step],html,{steps:[step,ti?3:4],back:()=>step?wizard(ti,step-1,done):ti?done():home(),foot:`<button class="big" id="wNext">${step<2?'Continuar':'Time pronto!'}</button>`});
  $('wNext').onclick=()=>{Sound.sfx('tap');if(step===0){t.players[4].name=Data.clean($('wMe').value,10,'')||t.players[4].name;t.name=$('wTeam').value.trim()||t.name}next()};
  if(step===0){const names=()=>{t.name=$('wTeam').value;if($('wMe').value.trim())t.players[4].name=$('wMe').value},paint=()=>{badgeOn($('wBadge'),t,300);$('page').querySelectorAll('[data-bic]').forEach(c=>badgeOn(c,{...t,badge:{...t.badge,ic:c.dataset.bic}},110))};paint();
-  $('wTeam').oninput=$('wMe').oninput=names;$('wDice').onclick=()=>{Sound.sfx('dice');$('wTeam').value=t.name=Data.randomTeam().name};on('[data-sh]',b=>{names();t.badge.sh=b.dataset.sh;keepMe(again)});on('[data-ic]',b=>{names();t.badge.ic=b.dataset.ic;keepMe(again)})}
+  const figs=()=>$('page').querySelectorAll('[data-fig]').forEach(c=>card(c,t,+c.dataset.fig));figs();$('wTeam').oninput=names;
+  // o nome da criança escolhe o time sozinho até ela tocar em Masculino ou Feminino
+  $('wMe').oninput=()=>{names();const q=Data.guess($('wMe').value);$('wHint').hidden=true;if(!q||q===t.g)return;if(t.picked||st[ti?'ready2':'ready'])return hint($('wHint'),$('wMe').value,q);swap(q);$('page').querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g===q));figs()};
+  const swap=g=>{const me=$('wMe').value.trim();Data.setGender(t,g);if(me)t.players[4].name=me;rev++};
+  on('[data-g]',b=>{t.picked=true;names();swap(b.dataset.g);keepMe(again);$('wMe').oninput()});
+  $('wDice').onclick=()=>{Sound.sfx('dice');$('wTeam').value=t.name=Data.randomTeam(t.g).name};on('[data-sh]',b=>{names();t.badge.sh=b.dataset.sh;keepMe(again)});on('[data-ic]',b=>{names();t.badge.ic=b.dataset.ic;keepMe(again)})}
+ function hint(e,name,q){e.hidden=false;e.textContent=`${name.trim()} parece nome ${q==='f'?'feminino':'masculino'}, e este time é ${t.g==='f'?'feminino':'masculino'}. Troque o nome ou mude o time inteiro ${step?'no passo Nomes':'ali em cima'}.`}
  function keepMe(f){const v=$('wMe').value;f();$('wMe').value=v}
  if(step===1){kitView($('wKit'),t);$('page').querySelectorAll('[data-kp]').forEach(c=>{c.width=c.height=110;const g=c.getContext('2d');g.translate(55,52);g.scale(92,92);Fig.torso(g,{...t.kit,pat:c.dataset.kp},'',1)});
   on('[data-c]',b=>{t.kit[b.dataset.c]=b.dataset.v;again()});on('[data-pat]',b=>{t.kit.pat=b.dataset.pat;again()});$('wRnd').onclick=()=>{Sound.sfx('dice');t.kit=Data.randomKit();again()}}
- if(step===2){const p=t.players[sel];$('page').querySelectorAll('[data-fig]').forEach(c=>card(c,t,+c.dataset.fig));$('page').querySelectorAll('[data-head]').forEach(c=>{c.width=c.height=110;const g=c.getContext('2d'),[k,v]=c.dataset.head.split(':');g.translate(55,64);g.scale(29,29);Fig.head(g,{...p,[k]:v},0,'normal',t.kit)});
+ if(step===2){const p=t.players[sel],q=Data.guess(p.name);if(q&&q!==t.g)hint($('wHint'),p.name,q);$('page').querySelectorAll('[data-fig]').forEach(c=>card(c,t,+c.dataset.fig));$('page').querySelectorAll('[data-head]').forEach(c=>{c.width=c.height=110;const g=c.getContext('2d'),[k,v]=c.dataset.head.split(':');g.translate(55,64);g.scale(29,29);Fig.head(g,{...p,[k]:v},0,'normal',t.kit)});
   $('wN').onchange=()=>{p.name=Data.clean($('wN').value,10,p.name);again()};$('wNum').onchange=()=>{const n=parseInt($('wNum').value,10);if(n>0&&n<100)p.num=n;again()};
   on('[data-sel]',b=>again(+b.dataset.sel));on('[data-st]',b=>{p.st[b.dataset.st]+=+b.dataset.d;again()});on('[data-k]',b=>{const k=b.dataset.k;p[k]=k==='size'?+b.dataset.v:b.dataset.v;again()});
-  $('wAll').onclick=()=>{Sound.sfx('dice');const me=t.players[4].name,used=[me];t.players=t.players.map((q,i)=>{const n=Data.randomPlayer(i,used);if(i===4)n.name=me;used.push(n.name);return n});again()};
-  $('wOne').onclick=()=>{Sound.sfx('dice');const n=Data.randomPlayer(sel,t.players.map(q=>q.name));n.name=p.name;n.num=p.num;t.players[sel]=n;again()}}
+  $('wAll').onclick=()=>{Sound.sfx('dice');const me=t.players[4].name,used=[me];t.players=t.players.map((q,i)=>{const n=Data.randomPlayer(i,used,t.g);if(i===4)n.name=me;used.push(n.name);return n});again()};
+  $('wOne').onclick=()=>{Sound.sfx('dice');const n=Data.randomPlayer(sel,t.players.map(q=>q.name),t.g);n.name=p.name;n.num=p.num;t.players[sel]=n;again()}}
 }
 function card(c,t,i){const w=c.width=200,h=c.height=250,g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#8fdcff');gr.addColorStop(1,'#e6fbff');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#ffffff66';for(let k=0;k<12;k+=2){g.beginPath();g.moveTo(w/2,h*.55);g.arc(w/2,h*.55,h,k*Math.PI/6,(k+1)*Math.PI/6);g.fill()}g.fillStyle='#46b45c';g.fillRect(0,h*.86,w,h);const sp=Fig.sprite(t.players[i],t.kit,i===0,110);g.save();g.translate(w/2,h*.95);g.scale(88/sp.sc**.5,88/sp.sc**.5);Fig.body(g,sp,{view:0});g.restore();g.font='34px "Titan One"';g.textAlign='left';g.lineWidth=7;g.strokeStyle='#fff';g.fillStyle='#14281c';g.lineJoin='round';g.strokeText(t.players[i].num,10,38);g.fillText(t.players[i].num,10,38)}
 function kitView(c,t){const r=2,w=c.width=Math.max(300,c.clientWidth)*r,h=c.height=240*r,g=c.getContext('2d'),s=Fig.sprite(t.players[4],t.kit,false,190),k=Fig.sprite(t.players[0],t.kit,true,150);[[.24,s,0,82],[.52,s,2,82],[.8,k,0,74]].forEach(([x,sp,v,z])=>{g.save();g.translate(w*x,h*.94);g.scale(z*r/sp.sc,z*r/sp.sc);Fig.body(g,sp,{view:v});g.restore()})}
 
 // ---------- estádio e regras ----------
-const rival=i=>Data.RIVALS[((i%7)+7)%7];
+const rival=i=>Data.RIVALS[((i%7)+7)%7][st.teams[0].g];
 function setup(){
- const o=st.opts,bot=mode==='bot',net=mode==='criar',duo=mode==='duo';if(!st.ready2&&duo&&!st.teams[1].seen){st.teams[1]={...Data.randomTeam(),seen:1};save()}
+ const o=st.opts,bot=mode==='bot',net=mode==='criar',duo=mode==='duo';if(!st.ready2&&duo&&!st.teams[1].seen){st.teams[1]={...Data.randomTeam(st.teams[0].g),seen:1};save()}
  const foe=bot?rival(o.rival):duo?st.teams[1]:null,seg=(k,list)=>`<div class="seg">${list.map(([v,n])=>`<button data-o="${k}" data-v="${v}" class="${String(o[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`,tog=(k,n,d)=>`<div class="opt"><span><b>${n}</b><br><small class="mut">${d}</small></span><button class="tog" data-t="${k}" aria-pressed="${!!o[k]}" aria-label="${n}"></button></div>`;
  page('Escolha o estádio',`<div class="post">${Data.STADIUMS.map(s=>`<button data-o="stadium" data-v="${s.id}" class="${o.stadium===s.id?'on':''}"><canvas data-post="${s.id}"></canvas><b>${s.name}</b><small>${s.tip}</small></button>`).join('')}</div>
  ${foe?`<div class="paper gap"><div class="vs"><div><canvas id="v0"></canvas><b>${esc(st.teams[0].name)}</b></div><i>x</i><div><canvas id="v1"></canvas><b>${esc(foe.name)}</b></div></div><div class="row gap" style="justify-content:center">${bot?`<button class="sec" id="rv">Trocar adversário</button>`:`<button class="sec blue" id="ed">${ico('lapis')}Montar time do amigo</button><button class="sec" id="rt">${ico('dado')}Sortear</button>`}</div></div>`:''}
@@ -3475,7 +3504,7 @@ function setup(){
  if(foe){badgeOn($('v0'),st.teams[0],200);badgeOn($('v1'),foe,200)}
  on('[data-o]',b=>{const k=b.dataset.o,v=b.dataset.v;o[k]=k==='stadium'?v:+v;re()});on('[data-t]',b=>{o[b.dataset.t]=!o[b.dataset.t];re()});
  on('[data-ball]',b=>{const x=Data.BALLS.find(q=>q.id===b.dataset.ball);if(x.need&&!st.got[x.need]){const p=PRIZES.find(q=>q[0]===x.need);$('ballTip').textContent=`Para liberar: ${p[2].toLowerCase()}.`;return}o.ball=x.id;re()});
- on('#rv',()=>{o.rival=(o.rival+1)%7;re()});on('#rt',()=>{st.teams[1]={...Data.randomTeam(),seen:1};rev++;re()});on('#ed',()=>wizard(1,0,()=>{mode='duo';setup()}));
+ on('#rv',()=>{o.rival=(o.rival+1)%7;re()});on('#rt',()=>{st.teams[1]={...Data.randomTeam(st.teams[0].g),seen:1};rev++;re()});on('#ed',()=>wizard(1,0,()=>{mode='duo';setup()}));
  on('#go',()=>{save();if(net)return createRoom();play({teams:[st.teams[0],foe],human:[true,duo],kind:duo?'duo':'bot'})});
 }
 
