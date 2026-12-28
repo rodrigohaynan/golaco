@@ -13,7 +13,7 @@ function L(c,pts,color,w){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1])
 function head(c,p,view,mood,kit){
  const girl=p.g==='f',h=p.hc,hs=shade(h,-.28),hl=shade(h,.28),s=p.skin,ss=shade(s,-.17),f=view===1?.3:0,H=p.hair;
  // cabelo atrás
- if(H==='comprido')P(c,view===1?'M-.9 -.4Q-1.5 .5 -1.15 1.25Q-.6 1.5 .1 1.05L.3 -.3Z':'M-1 -.5Q-1.4 .6 -1.1 1.2Q0 1.55 1.1 1.2Q1.4 .6 1 -.5Z',h);
+ if(H==='comprido'&&view!==2)P(c,view===1?'M-.9 -.4Q-1.5 .5 -1.15 1.25Q-.75 1.5 -.35 1.15Q-.45 .8 -.3 .5L.3 -.3Z':'M-1 -.5Q-1.42 .55 -1.2 1.15Q-.9 1.5 -.56 1.16Q-.7 .85 -.55 .4H.55Q.7 .85 .56 1.16Q.9 1.5 1.2 1.15Q1.42 .55 1 -.5Z',h);
  if(H==='rabo'){if(view===1)P(c,'M-.7 -.6Q-1.7 -.9 -1.75 .05Q-1.75 .75 -1.35 1Q-1.4 .3 -.8 0Z',h);else if(view===0)P(c,'M.5 -.8Q1.6 -1.2 1.55 -.2Q1.6 .4 1.25 .75Q1.25 0 .7 -.3Z',h)}
  if(H==='trancas')for(const x of view===1?[-.75]:[-1,1])for(let i=0;i<4;i++)E(c,x*(1+i*.05),.25+i*.33,.21,.21,h,INK,.07);
  if(H==='chiquinhas')for(const x of view===1?[-1.05]:[-1.12,1.12]){P(c,`M${x*.8} -.45Q${x*1.75} -.75 ${x*1.6} .25Q${x*1.45} .8 ${x*1.15} .95Q${x*1.25} .3 ${x*.8} -.1Z`,h);E(c,x*.93,-.32,.15,.18,kit.c1,INK,.07)}
@@ -26,7 +26,7 @@ function head(c,p,view,mood,kit){
   else if(H==='moicano'){P(c,'M-.24 -.9Q-.3 .5 0 .75Q.3 .5 .24 -.9Q0 -1.5 -.24 -.9Z',h);}
   else if(H==='raspado')P(c,'M-.94 -.05Q-1 -.98 0 -.99Q1 -.98 .94 -.05Q.75 .45 0 .5Q-.75 .45 -.94 -.05Z',shade(h,.12),INK,.05);
   else{P(c,H==='curto'||H==='topete'||H==='cacheado'&&!girl?'M-.97 -.05Q-1.05 -1.06 0 -1.08Q1.05 -1.06 .97 -.05Q.8 .62 0 .68Q-.8 .62 -.97 -.05Z':'M-1 0Q-1.05 -1.08 0 -1.1Q1.05 -1.08 1 0Q.9 .85 0 .92Q-.9 .85 -1 0Z',h);P(c,'M-.5 -.72Q-.1 -.92 .3 -.85',null,hl,.1)}
-  if(H==='comprido')P(c,'M-1 -.2Q-1.3 .7 -1.05 1.2Q0 1.5 1.05 1.2Q1.3 .7 1 -.2Z',h);
+  if(H==='comprido'){P(c,'M-1 -.2Q-1.34 .6 -1.14 1.08Q-.86 1.42 -.56 1.16Q-.28 1.42 0 1.18Q.28 1.42 .56 1.16Q.86 1.42 1.14 1.08Q1.34 .6 1 -.2',h);P(c,'M-.5 .2Q-.62 .6 -.56 .92M0 .3V.94M.5 .2Q.62 .6 .56 .92',null,hs,.08)}
   if(H==='rabo'){P(c,'M-.2 -.5Q-.5 .6 -.05 1.3Q.5 .7 .22 -.5Z',h);E(c,0,-.45,.25,.17,kit.c1,INK)}
   if(H==='chiquinhas')P(c,'M0 -1.05V.6',null,shade(h,-.35),.07);
   if(H==='cacheado'&&girl)for(const [x,y] of [[-.75,.75],[-.25,.95],[.3,.95],[.78,.75]])E(c,x,y,.36,.36,h,INK,.09);
